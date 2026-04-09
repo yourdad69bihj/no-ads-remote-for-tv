@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JORDAN REMOTE PRO</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        :root { --main: #00d2ff; --dark: #0a0a0a; --card: #161616; --red: #ff4d4d; }
+        body { background: var(--dark); color: white; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        
+        .remote { background: #111; padding: 25px; border-radius: 40px; border: 2px solid #222; width: 260px; box-shadow: 0 15px 35px rgba(0,0,0,0.7); }
+        
+        .top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .power { width: 45px; height: 45px; background: var(--red); border-radius: 50%; border: none; color: white; cursor: pointer; }
+        .bt-btn { background: #222; border: 1px solid var(--main); color: var(--main); padding: 5px 10px; border-radius: 15px; font-size: 10px; cursor: pointer; }
+
+        /* Volume Slider */
+        .vol-container { margin: 20px 0; text-align: center; }
+        input[type=range] { width: 100%; accent-color: var(--main); cursor: pointer; }
+
+        /* Search Keyboard Area */
+        .search-box { background: #000; border: 1px solid #333; border-radius: 10px; padding: 5px; margin-bottom: 20px; display: flex; }
+        .search-box input { background: transparent; border: none; color: white; padding: 10px; flex: 1; outline: none; }
+        .search-box button { background: var(--main); border: none; border-radius: 5px; padding: 0 10px; font-weight: bold; }
+
+        .dpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+        .nav { background: #1a1a1a; border: 1px solid #333; color: white; padding: 15px; border-radius: 15px; cursor: pointer; font-size: 18px; }
+        .ok { background: var(--main); color: black; font-weight: bold; }
+
+        .selector { display: flex; gap: 5px; margin-bottom: 15px; width: 100%; }
+        .sel-btn { flex: 1; padding: 8px; background: #222; border: 1px solid #444; color: white; border-radius: 8px; font-size: 10px; }
+        .active { border-color: var(--main); color: var(--main); }
+    </style>
+</head>
+<body>
+
+    <div class="remote">
+        <div class="selector">
+            <button class="sel-btn active" id="s-btn" onclick="setBrand('Samsung')">SAMSUNG</button>
+            <button class="sel-btn" id="r-btn" onclick="setBrand('Roku')">ROKU</button>
+        </div>
+
+        <div class="top-row">
+            <button class="power" onclick="sendCmd('POWER')">OFF</button>
+            <button class="bt-btn" onclick="connectBT()">CONNECT BT</button>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="searchTxt" placeholder="Search...">
+            <button onclick="sendText()">SEND</button>
+        </div>
+
+        <div class="dpad">
+            <div></div><button class="nav" onclick="sendCmd('UP')">▲</button><div></div>
+            <button class="nav" onclick="sendCmd('LEFT')">◀</button>
+            <button class="nav ok" onclick="sendCmd('ENTER')">OK</button>
+            <button class="nav" onclick="sendCmd('RIGHT')">▶</button>
+            <div></div><button class="nav" onclick="sendCmd('DOWN')">▼</button><div></div>
+        </div>
+
+        <div class="vol-container">
+            <label style="font-size: 10px; color: #888;">VOLUME</label>
+            <input type="range" min="0" max="100" value="20" onchange="sendVol(this.value)">
+        </div>
+    </div>
+
+    <script>
+        let brand = 'Samsung';
+        function setBrand(b) {
+            brand = b;
+            document.getElementById('s-btn').classList.toggle('active', b==='Samsung');
+            document.getElementById('r-btn').classList.toggle('active', b==='Roku');
+        }
+
+        async function connectBT() {
+            try {
+                await navigator.bluetooth.requestDevice({acceptAllDevices:true});
+                alert("Bluetooth Pairing Requested!");
+            } catch(e) { alert("BT requires HTTPS link!"); }
+        }
+
+        function sendCmd(key) {
+            console.log(`Command: ${key} to ${brand}`);
+            // Logic for Samsung Tizen or Roku ECP goes here
+        }
+
+        function sendText() {
+            let txt = document.getElementById('searchTxt').value;
+            alert(`Sending text: ${txt} to ${brand} TV`);
+            document.getElementById('searchTxt').value = ""; // Clear after sending
+        }
+
+        function sendVol(val) {
+            console.log("Volume set to: " + val);
+        }
+    </script>
+</body>
+</html>
